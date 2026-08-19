@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Stock Management - Inventory Control System</title>
+
+    <style>
+
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f5f5f5;
+            margin: 0;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        h1 {
+            color: #333;
+        }
+
+        .back {
+            display: inline-block;
+            margin-bottom: 25px;
+            text-decoration: none;
+            color: #333;
+        }
+
+        .cards {
+            display: flex;
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            flex: 1;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        .card h2 {
+            margin-top: 0;
+        }
+
+        label {
+            display: block;
+            margin-top: 15px;
+            margin-bottom: 7px;
+            font-weight: bold;
+        }
+
+        select,
+        input {
+            width: 100%;
+            padding: 10px;
+            box-sizing: border-box;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        button {
+            margin-top: 20px;
+            padding: 11px 20px;
+            border: none;
+            border-radius: 5px;
+            color: white;
+            cursor: pointer;
+        }
+
+        .in-button {
+            background-color: #198754;
+        }
+
+        .out-button {
+            background-color: #dc3545;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            margin-top: 30px;
+        }
+
+        th,
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #ddd;
+            text-align: left;
+        }
+
+        th {
+            background-color: #333;
+            color: white;
+        }
+
+        .stock {
+            font-weight: bold;
+        }
+
+        .in {
+            color: #198754;
+            font-weight: bold;
+        }
+
+        .out {
+            color: #dc3545;
+            font-weight: bold;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 20px;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Stock Management</h1>
+
+    <a href="/" class="back">← Back to Dashboard</a>
+
+
+    <!-- ========================================= -->
+    <!-- STOCK IN / STOCK OUT FORMS -->
+    <!-- ========================================= -->
+
+    <div class="cards">
+
+        <!-- STOCK IN -->
+
+        <div class="card">
+
+            <h2>Stock IN</h2>
+
+            <p>Add stock to a product.</p>
+
+            <form action="/stock/in" method="post">
+
+                <label for="inProduct">
+                    Product
+                </label>
+
+                <select
+                        id="inProduct"
+                        name="productId"
+                        required>
+
+                    <option value="">
+                        Select Product
+                    </option>
+
+                    <option
+                            th:each="product : ${products}"
+                            th:value="${product.id}"
+                            th:text="${product.name + ' (Current Stock: ' + product.stock + ')'}">
+                    </option>
+
+                </select>
+
+
+                <label for="inQuantity">
+                    Quantity
+                </label>
+
+                <input
+                        type="number"
+                        id="inQuantity"
+                        name="quantity"
+                        min="1"
+                        required>
+
+
+                <button
+                        type="submit"
+                        class="in-button">
+
+                    Add Stock
+
+                </button>
+
+            </form>
+
+        </div>
+
+
+        <!-- STOCK OUT -->
+
+        <div class="card">
+
+            <h2>Stock OUT</h2>
+
+            <p>Remove stock from a product.</p>
+
+            <form action="/stock/out" method="post">
+
+                <label for="outProduct">
+                    Product
+                </label>
+
+                <select
+                        id="outProduct"
+                        name="productId"
+                        required>
+
+                    <option value="">
+                        Select Product
+                    </option>
+
+                    <option
+                            th:each="product : ${products}"
+                            th:value="${product.id}"
+                            th:text="${product.name + ' (Current Stock: ' + product.stock + ')'}">
+                    </option>
+
+                </select>
+
+
+                <label for="outQuantity">
+                    Quantity
+                </label>
+
+                <input
+                        type="number"
+                        id="outQuantity"
+                        name="quantity"
+                        min="1"
+                        required>
+
+
+                <button
+                        type="submit"
+                        class="out-button">
+
+                    Remove Stock
+
+                </button>
+
+            </form>
+
+        </div>
+
+    </div>
+
+
+    <!-- ========================================= -->
+    <!-- CURRENT STOCK -->
+    <!-- ========================================= -->
+
+    <h2>Current Stock</h2>
+
+    <table>
+
+        <thead>
+
+        <tr>
+
+            <th>Product</th>
+            <th>Category</th>
+            <th>Supplier</th>
+            <th>Price</th>
+            <th>Current Stock</th>
+
+        </tr>
+
+        </thead>
+
+
+        <tbody>
+
+        <tr th:each="product : ${products}">
+
+            <td th:text="${product.name}">
+                Product
+            </td>
+
+            <td th:text="${product.category}">
+                Category
+            </td>
+
+            <td th:text="${product.supplier}">
+                Supplier
+            </td>
+
+            <td>
+                ₹ <span th:text="${product.price}">0</span>
+            </td>
+
+            <td
+                    class="stock"
+                    th:text="${product.stock}">
+                0
+            </td>
+
+        </tr>
+
+
+        <tr th:if="${#lists.isEmpty(products)}">
+
+            <td
+                    colspan="5"
+                    class="empty">
+
+                No products available.
+
+                Add a product first.
+
+            </td>
+
+        </tr>
+
+        </tbody>
+
+    </table>
+
+
+    <!-- ========================================= -->
+    <!-- TRANSACTION HISTORY -->
+    <!-- ========================================= -->
+
+    <h2>Stock Transaction History</h2>
+
+    <table>
+
+        <thead>
+
+        <tr>
+
+            <th>Transaction ID</th>
+            <th>Product</th>
+            <th>Type</th>
+            <th>Quantity</th>
+            <th>Date</th>
+
+        </tr>
+
+        </thead>
+
+
+        <tbody>
+
+        <tr
+                th:each="transaction : ${transactions}">
+
+            <td
+                    th:text="${transaction.id}">
+                1
+            </td>
+
+            <td
+                    th:text="${transaction.productName}">
+                Product
+            </td>
+
+            <td>
+
+                <span
+                        th:if="${transaction.type == 'IN'}"
+                        class="in">
+
+                    STOCK IN
+
+                </span>
+
+                <span
+                        th:if="${transaction.type == 'OUT'}"
+                        class="out">
+
+                    STOCK OUT
+
+                </span>
+
+            </td>
+
+            <td
+                    th:text="${transaction.quantity}">
+                0
+            </td>
+
+            <td
+                    th:text="${transaction.date}">
+                Date
+            </td>
+
+        </tr>
+
+
+        <tr th:if="${#lists.isEmpty(transactions)}">
+
+            <td
+                    colspan="5"
+                    class="empty">
+
+                No stock transactions yet.
+
+            </td>
+
+        </tr>
+
+        </tbody>
+
+    </table>
+
+</div>
+
+</body>
+
+</html>
